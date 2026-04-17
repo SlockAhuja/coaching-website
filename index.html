@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Registration - V.R. Coaching Classes</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      max-width: 600px;
+      margin: 0 auto 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    #resetBtn {
+      background-color: #f44336;
+    }
+    #resetBtn:hover {
+      background-color: #da190b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+    #downloadPdf {
+      display: block;
+      margin: 20px auto;
+      background-color: #2196F3;
+    }
+    #downloadPdf:hover {
+      background-color: #0b7dda;
+    }
+  </style>
+</head>
+<body>
+  <h1>V.R. Coaching Classes - Student Registration</h1>
+  <form id="studentForm">
+    <input type="hidden" name="id" id="studentId">
+    <label>Full Name: <input type="text" name="full_name" oninput="capitalizeFirst(this)" required></label><br>
+    <label>Address: <textarea name="address" rows="4" cols="50" oninput="capitalizeFirst(this)" required></textarea></label><br>
+    <label>Phone: <input type="tel" name="phone" required></label><br>
+    <label>Birthdate: <input type="date" name="birthdate" required></label><br>
+    <label>Mother Name: <input type="text" name="mother_name" oninput="capitalizeFirst(this)" required></label><br>
+    <label>Father Occupation: <input type="text" name="father_occupation" oninput="capitalizeFirst(this)" required></label><br>
+    <label>Standard (Std): 
+      <select name="std" required>
+        <option value="">Select Standard</option>
+        <option value="null">Null</option>
+        <option value="HKG">HKG</option>
+        <option value="LKG">LKG</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+        <option value="11">11</option>
+        <option value="12">12</option>
+      </select>
+    </label><br>
+    <label>Medium: 
+      <select name="medium" required>
+        <option value="">Select Medium</option>
+        <option value="null">Null</option>
+        <option value="English">English</option>
+        <option value="Gujarati">Gujarati</option>
+        <option value="Science">Science</option>
+        <option value="Commerce">Commerce</option>
+      </select>
+    </label><br>
+    <button type="submit" id="submitBtn">Submit</button>
+    <button type="button" id="resetBtn">Reset</button>
+  </form>
+
+  <h2>Students List</h2>
+  <label>Filter by Standard: 
+    <select id="filterStd">
+      <option value="">All</option>
+      <option value="HKG">HKG</option>
+      <option value="LKG">LKG</option>
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="7">7</option>
+      <option value="8">8</option>
+      <option value="9">9</option>
+      <option value="10">10</option>
+      <option value="11">11</option>
+      <option value="12">12</option>
+      <option value="null">Null</option>
+    </select>
+  </label>
+  <table id="studentsTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Full Name</th>
+        <th>Address</th>
+        <th>Phone</th>
+        <th>Birthdate</th>
+        <th>Mother Name</th>
+        <th>Father Occupation</th>
+        <th>Std</th>
+        <th>Medium</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <button id="downloadPdf">Download PDF</button>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+  <script>
+    function capitalizeFirst(input) {
+      input.value = input.value.replace(/\b\w/g, l => l.toUpperCase());
+    }
+
+    let editingId = null;
+    let allStudents = [];
+    const form = document.getElementById('studentForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const filterStd = document.getElementById('filterStd');
+    const tableBody = document.querySelector('#studentsTable tbody');
+    const downloadBtn = document.getElementById('downloadPdf');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+      let response;
+      if (editingId) {
+        response = await fetch(`http://localhost:3000/update-student/${editingId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+      } else {
+        response = await fetch('http://localhost:3000/add-student', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+      }
+      if (response.ok) {
+        loadStudents();
+        resetForm();
+      }
+    });
+
+    resetBtn.addEventListener('click', resetForm);
+
+    filterStd.addEventListener('change', () => {
+      displayStudents();
+    });
+
+    function resetForm() {
+      form.reset();
+      editingId = null;
+      submitBtn.textContent = 'Submit';
+      document.getElementById('studentId').value = '';
+    }
+
+    function editStudent(student) {
+      editingId = student.id;
+      document.getElementById('studentId').value = student.id;
+      form.full_name.value = student.full_name;
+      form.address.value = student.address;
+      form.phone.value = student.phone;
+      form.birthdate.value = student.birthdate;
+      form.mother_name.value = student.mother_name;
+      form.father_occupation.value = student.father_occupation;
+      form.std.value = student.std;
+      form.medium.value = student.medium;
+      submitBtn.textContent = 'Update';
+    }
+
+    async function loadStudents() {
+      const response = await fetch('http://localhost:3000/students');
+      allStudents = await response.json();
+      displayStudents();
+    }
+
+    function displayStudents() {
+      const filter = filterStd.value;
+      const filtered = filter ? allStudents.filter(s => s.std === filter) : allStudents;
+      tableBody.innerHTML = '';
+      filtered.forEach(student => {
+        const row = tableBody.insertRow();
+        row.insertCell().textContent = student.id;
+        row.insertCell().textContent = student.full_name;
+        row.insertCell().textContent = student.address;
+        row.insertCell().textContent = student.phone;
+        row.insertCell().textContent = student.birthdate;
+        row.insertCell().textContent = student.mother_name;
+        row.insertCell().textContent = student.father_occupation;
+        row.insertCell().textContent = student.std;
+        row.insertCell().textContent = student.medium;
+        const editBtn = document.createElement('button');
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => editStudent(student);
+        row.insertCell().appendChild(editBtn);
+      });
+    }
+
+    downloadBtn.addEventListener('click', () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(16);
+      doc.text('V.R. Coaching Classes - Students List', 20, 20);
+      doc.autoTable({
+        html: '#studentsTable',
+        startY: 30,
+        styles: { fontStyle: 'bold' },
+        headStyles: { fontStyle: 'bold' }
+      });
+      doc.save('students.pdf');
+    });
+
+    loadStudents();
+  </script>
+</body>
+</html>
