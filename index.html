@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Registration - V.R. Coaching Classes</title>
   <style>
     body {
@@ -166,6 +167,11 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
   <script>
+    // Auto-detect backend URL (works locally and deployed)
+    const BACKEND_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+      ? 'http://localhost:3000' 
+      : window.location.origin;
+    
     function capitalizeFirst(input) {
       input.value = input.value.replace(/\b\w/g, l => l.toUpperCase());
     }
@@ -185,13 +191,13 @@
       const data = Object.fromEntries(formData);
       let response;
       if (editingId) {
-        response = await fetch(`http://localhost:3000/update-student/${editingId}`, {
+        response = await fetch(`${BACKEND_URL}/update-student/${editingId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data)
         });
       } else {
-        response = await fetch('http://localhost:3000/add-student', {
+        response = await fetch(`${BACKEND_URL}/add-student`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data)
@@ -231,7 +237,7 @@
     }
 
     async function loadStudents() {
-      const response = await fetch('http://localhost:3000/students');
+      const response = await fetch(`${BACKEND_URL}/students`);
       allStudents = await response.json();
       displayStudents();
     }

@@ -8,6 +8,7 @@ app.use(cors());
 app.use(bodyParser.json());
 
 const db = new sqlite3.Database('./students.db');
+const PORT = process.env.PORT || 3000;
 
 db.serialize(() => {
   db.run(`CREATE TABLE IF NOT EXISTS students (
@@ -59,6 +60,6 @@ app.put('/update-student/:id', (req, res) => {
   });
 });
 
-app.listen(3000, () => {
-  console.log('Server running on port 3000');
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
